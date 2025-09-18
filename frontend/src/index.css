@@ -1,0 +1,64 @@
+/* ---------------------------------------------------
+   1. Fonts
+   --------------------------------------------------- */
+
+/* Google font: Montserrat */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+/* Optional self-hosted Bitcount Grid Double (if you add font files in /public/fonts) */
+@font-face {
+  font-family: "Bitcount Grid Double";
+  src: url("/fonts/BitcountGridDouble.woff2") format("woff2"),
+       url("/fonts/BitcountGridDouble.woff") format("woff");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------------------------------------------------
+   2. Tailwind
+   --------------------------------------------------- */
+@import "tailwindcss";
+
+/* ---------------------------------------------------
+   3. Theme Variables
+   --------------------------------------------------- */
+:root {
+  /* Primary & Accent Colors */
+  --primary-color: #63B4B8;
+  --primary-color-light: #E0F2F1;
+  --primary-text-color: #ffffff;
+
+  /* Text Colors */
+  --text-dark: #2D3748;
+  --text-medium: #4A5568;
+  --text-light: #718096;
+
+  /* Background Colors */
+  --background-main: #FBF9F4;
+  --background-card: #FFFFFF;
+
+  /* Status & Action Colors */
+  --success-color: #48BB78;
+  --success-color-light: #C6F6D5;
+  --danger-color: #F56565;
+  --danger-color-light: #FED7D7;
+
+  /* Border & Separator Colors */
+  --border-color: #E2E8F0;
+}
+
+/* ---------------------------------------------------
+   4. Base Styles
+   --------------------------------------------------- */
+body {
+  @apply font-sans bg-[var(--background-main)] text-[var(--text-medium)];
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Example usage: headings with Bitcount */
+h1, h2, h3, .font-display {
+  font-family: "Bitcount Grid Double", sans-serif;
+}

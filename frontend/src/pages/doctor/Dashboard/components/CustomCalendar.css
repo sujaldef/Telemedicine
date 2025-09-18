@@ -1,0 +1,37 @@
+/* --- CustomCalendar.css --- */
+
+/* Styles for the main, large calendar (in the modal) */
+.react-calendar {
+  width: 100%;
+  border: none;
+  font-family: inherit;
+  line-height: 1.2;
+}
+
+/* Styles for the small calendar on the dashboard */
+.react-calendar-small {
+  width: 100%;
+  border: none;
+  font-family: inherit;
+  line-height: 1.1;
+}
+.react-calendar-small .react-calendar__tile {
+  padding: 8px 4px; /* Makes tiles smaller */
+}
+.react-calendar-small .react-calendar__navigation button {
+  min-width: 30px; /* Reduces nav button size */
+}
+
+/* General styling for both calendars */
+.react-calendar__tile--active {
+  background: var(--primary-color) !important;
+  color: white !important;
+  border-radius: 6px;
+}
+.react-calendar__tile--now {
+  background: var(--primary-color-light) !important;
+  border-radius: 6px;
+}
+.react-calendar__month-view__days__day--weekend {
+  color: var(--danger-color);
+}

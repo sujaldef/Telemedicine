@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MediSetu</string>
+    <string name="title_activity_main">MediSetu</string>
+    <string name="package_name">com.medisetu.app</string>
+    <string name="custom_url_scheme">com.medisetu.app</string>
+</resources>

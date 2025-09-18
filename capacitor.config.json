@@ -1,0 +1,5 @@
+{
+  "appId": "com.medisetu.app",
+  "appName": "MediSetu",
+  "webDir": "frontend/dist"
+}
