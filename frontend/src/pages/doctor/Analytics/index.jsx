@@ -39,40 +39,24 @@ const masterData = {
   'Today': {
     metrics: { appointments: 8, completed: 6, pending: 2, newPatients: 2 },
     appointmentTrend: [ { name: '8am', val: 1 }, { name: '10am', val: 3 }, { name: '2pm', val: 2 }, { name: '4pm', val: 2 } ],
-    demographics: { age: [ { name: 'Adults', value: 7 }, { name: 'Seniors', value: 1 } ] },
+    patientGrowth: [ { name: 'Today', val: 2 } ],
   },
   'This Week': {
     metrics: { appointments: 45, completed: 37, pending: 8, newPatients: 12 },
     appointmentTrend: [ { name: 'Mon', val: 8 }, { name: 'Tue', val: 7 }, { name: 'Wed', val: 10 }, { name: 'Thu', val: 6 }, { name: 'Fri', val: 9 }, { name: 'Sat', val: 5 } ],
-    demographics: { age: [ { name: 'Children', value: 5 }, { name: 'Adults', value: 30 }, { name: 'Seniors', value: 10 } ] },
+    patientGrowth: [ { name: 'Mon', val: 2 }, { name: 'Tue', val: 3 }, { name: 'Wed', val: 2 }, { name: 'Thu', val: 1 }, { name: 'Fri', val: 2 }, { name: 'Sat', val: 2 } ],
   },
   'This Month': {
     metrics: { appointments: 180, completed: 153, pending: 27, newPatients: 50 },
     appointmentTrend: [ { name: 'Week 1', val: 40 }, { name: 'Week 2', val: 55 }, { name: 'Week 3', val: 42 }, { name: 'Week 4', val: 43 } ],
-    demographics: { age: [ { name: 'Children', value: 20 }, { name: 'Adults', value: 110 }, { name: 'Seniors', value: 50 } ] },
+    patientGrowth: [ { name: 'Week 1', val: 12 }, { name: 'Week 2', val: 15 }, { name: 'Week 3', val: 10 }, { name: 'Week 4', val: 13 } ],
   }
 };
 
 const staticData = {
-  topMedicines: ['Paracetamol', 'Ibuprofen', 'Amoxicillin', 'Omeprazole', 'Aspirin', 'Metformin', 'Atorvastatin'],
-  topLabTests: ['Complete Blood Count (CBC)', 'X-Ray (Chest)', 'Urinalysis', 'ECG', 'Lipid Profile', 'Thyroid Function Test'],
+  topMedicines: ['Paracetamol', 'Ibuprofen', 'Amoxicillin'],
+  topLabTests: ['Complete Blood Count (CBC)', 'X-Ray (Chest)', 'Urinalysis'],
 };
-
-// Missing data that was being referenced
-const genderBreakdown = [
-  { name: 'Male', value: 45 },
-  { name: 'Female', value: 38 },
-  { name: 'Other', value: 2 }
-];
-
-const locationData = [
-  { village: 'Village A', patients: 25 },
-  { village: 'Village B', patients: 18 },
-  { village: 'Village C', patients: 22 },
-  { village: 'Village D', patients: 15 }
-];
-
-const COLORS = ['#63B4B8', '#48BB78', '#F56565', '#A0AEC0', '#9F7AEA'];
 
 // --- Reusable Modal Component ---
 const Modal = ({ content, onClose }) => (
@@ -124,32 +108,17 @@ const Analytics = () => {
     });
   };
 
-  const openChartModal = (chartType) => {
+  const openChartModal = (chartType, dataKey) => {
     setModalContent({
       title: `${chartType} (${dateRange})`,
       body: (
         <ResponsiveContainer width="100%" height={300}>
-          <LineChart data={currentData.appointmentTrend}>
+          <LineChart data={currentData[dataKey]}>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="name" /> <YAxis /> <Tooltip /> <Legend />
-            <Line type="monotone" dataKey="val" name="Appointments" stroke="#63B4B8" strokeWidth={2} />
+            <Line type="monotone" dataKey="val" name={chartType} stroke="#63B4B8" strokeWidth={2} />
           </LineChart>
         </ResponsiveContainer>
-      )
-    });
-  };
-
-  const openListModal = (listType) => {
-    const isMeds = listType === 'Medicines';
-    const list = isMeds ? staticData.topMedicines : staticData.topLabTests;
-    setModalContent({
-      title: `Most Frequent ${listType}`,
-      body: (
-        <ul className="space-y-2 max-h-64 overflow-y-auto">
-          {list.map((item, index) => (
-            <li key={index} className="p-2 bg-gray-50 rounded-md text-[var(--text-medium)]">{item}</li>
-          ))}
-        </ul>
       )
     });
   };
@@ -189,16 +158,6 @@ const Analytics = () => {
                 <p className="text-3xl font-bold text-[var(--text-dark)]">{currentData.metrics.completed}</p>
                 <p className="text-sm text-[var(--text-light)]">Consultations Done</p>
               </button>
-              <button onClick={() => openMetricModal('newPatients')} className="bg-[var(--background-card)] p-4 rounded-2xl shadow-md text-left">
-                <IoPeople size={24} className="text-blue-500 mb-2" />
-                <p className="text-3xl font-bold text-[var(--text-dark)]">{currentData.metrics.newPatients}</p>
-                <p className="text-sm text-[var(--text-light)]">New Patients</p>
-              </button>
-              <button onClick={() => openMetricModal('pending')} className="bg-[var(--background-card)] p-4 rounded-2xl shadow-md text-left">
-                <IoStatsChart size={24} className="text-orange-500 mb-2" />
-                <p className="text-3xl font-bold text-[var(--text-dark)]">{Math.round((currentData.metrics.completed / currentData.metrics.appointments) * 100)}%</p>
-                <p className="text-sm text-[var(--text-light)]">Completion Rate</p>
-              </button>
             </div>
           </section>
 
@@ -218,10 +177,27 @@ const Analytics = () => {
                   <Line type="monotone" dataKey="val" stroke="#63B4B8" />
                 </LineChart>
               </ResponsiveContainer>
+              <button onClick={() => openChartModal('Appointments Over Time', 'appointmentTrend')} className="mt-2 text-sm text-[var(--primary-color)]">View Details</button>
+            </div>
+
+            {/* Patient Growth */}
+            <div className="bg-[var(--background-card)] p-4 rounded-2xl shadow-lg mb-6">
+              <h4 className="text-[var(--text-dark)] mb-2">Patient Growth</h4>
+              <ResponsiveContainer width="100%" height={200}>
+                <LineChart data={currentData.patientGrowth}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="name" />
+                  <YAxis />
+                  <Tooltip />
+                  <Legend />
+                  <Line type="monotone" dataKey="val" stroke="#48BB78" />
+                </LineChart>
+              </ResponsiveContainer>
+              <button onClick={() => openChartModal('Patient Growth', 'patientGrowth')} className="mt-2 text-sm text-[var(--primary-color)]">View Details</button>
             </div>
 
             {/* Consultations Breakdown */}
-            <div className="bg-[var(--background-card)] p-4 rounded-2xl shadow-lg mb-6">
+            <div className="bg-[var(--background-card)] p-4 rounded-2xl shadow-lg">
               <h4 className="text-[var(--text-dark)] mb-2">Consultations Breakdown</h4>
               <ResponsiveContainer width="100%" height={200}>
                 <PieChart>
@@ -244,94 +220,7 @@ const Analytics = () => {
                   <Tooltip /> <Legend />
                 </PieChart>
               </ResponsiveContainer>
-            </div>
-
-            {/* Patient Growth */}
-            <div className="bg-[var(--background-card)] p-4 rounded-2xl shadow-lg">
-              <h4 className="text-[var(--text-dark)] mb-2">Patient Growth</h4>
-              <ResponsiveContainer width="100%" height={200}>
-                <BarChart data={[{ month: 'Today', newPatients: currentData.metrics.newPatients }]}>
-                  <XAxis dataKey="month" />
-                  <YAxis />
-                  <Tooltip />
-                  <Bar dataKey="newPatients" fill="#63B4B8" />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-
-          {/* Efficiency Metrics */}
-          <div className="p-4">
-            <h3 className="text-[var(--text-dark)] font-medium mb-4">Efficiency Metrics</h3>
-            <div className="space-y-4">
-              <div className="flex items-center bg-[var(--background-card)] p-3 rounded-2xl shadow-lg">
-                <IoTimeOutline className="h-8 w-8 mr-3 text-[var(--primary-color)]" />
-                <div>
-                  <p className="text-sm text-[var(--text-dark)]">Avg Consultation Duration</p>
-                  <p className="text-xl font-bold text-[var(--primary-color)]">12 mins</p>
-                </div>
-              </div>
-              <div className="flex items-center bg-[var(--background-card)] p-3 rounded-2xl shadow-lg">
-                <IoPeopleOutline className="h-8 w-8 mr-3 text-[var(--primary-color)]" />
-                <div>
-                  <p className="text-sm text-[var(--text-dark)]">Avg Patients Per Day</p>
-                  <p className="text-xl font-bold text-[var(--primary-color)]">8</p>
-                </div>
-              </div>
-              <div className="flex items-center bg-[var(--background-card)] p-3 rounded-2xl shadow-lg">
-                <IoPulseOutline className="h-8 w-8 mr-3 text-[var(--primary-color)]" />
-                <div>
-                  <p className="text-sm text-[var(--text-dark)]">Patient Wait Time</p>
-                  <p className="text-xl font-bold text-[var(--primary-color)]">15 mins</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Patient Demographics */}
-          <div className="p-4">
-            <h3 className="text-[var(--text-dark)] font-medium mb-4">Patient Demographics</h3>
-            {/* Age Groups */}
-            <div className="bg-[var(--background-card)] p-4 rounded-2xl shadow-lg mb-6">
-              <h4 className="text-[var(--text-dark)] mb-2">Age Groups</h4>
-              <ResponsiveContainer width="100%" height={200}>
-                <PieChart>
-                  <Pie data={currentData.demographics.age} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} fill="#8884d8" label>
-                    {currentData.demographics.age.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Legend />  
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-
-            {/* Gender */}
-            <div className="bg-[var(--background-card)] p-4 rounded-2xl shadow-lg mb-6">
-              <h4 className="text-[var(--text-dark)] mb-2">Gender Breakdown</h4>
-              <ResponsiveContainer width="100%" height={200}>
-                <PieChart>
-                  <Pie data={genderBreakdown} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} fill="#8884d8" label>
-                    {genderBreakdown.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Legend />  
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-
-            {/* Location */}
-            <div className="bg-[var(--background-card)] p-4 rounded-2xl shadow-lg">
-              <h4 className="text-[var(--text-dark)] mb-2">Location Distribution</h4>
-              <ResponsiveContainer width="100%" height={200}>
-                <BarChart data={locationData}>
-                  <XAxis dataKey="village" />
-                  <YAxis />
-                  <Tooltip />
-                  <Bar dataKey="patients" fill="#63B4B8" />
-                </BarChart>
-              </ResponsiveContainer>
+              <button onClick={() => openMetricModal('appointments')} className="mt-2 text-sm text-[var(--primary-color)]">View Details</button>
             </div>
           </div>
 
@@ -354,34 +243,6 @@ const Analytics = () => {
                     <li key={index} className="text-[var(--text-medium)]">{test}</li>
                   ))}
                 </ul>
-              </div>
-              <div className="flex items-center bg-[var(--background-card)] p-3 rounded-2xl shadow-lg">
-                <IoMedkitOutline className="h-8 w-8 mr-3 text-[var(--primary-color)]" />
-                <div>
-                  <p className="text-sm text-[var(--text-dark)]">Reports Viewed</p>
-                  <p className="text-xl font-bold text-[var(--primary-color)]">250</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Emergency Insights */}
-          <div className="p-4 pb-20">
-            <h3 className="text-[var(--text-dark)] font-medium mb-4">Emergency Insights</h3>
-            <div className="space-y-4">
-              <div className="flex items-center bg-[var(--background-card)] p-3 rounded-2xl shadow-lg">
-                <IoAlertCircleOutline className="h-8 w-8 mr-3 text-red-500" />
-                <div>
-                  <p className="text-sm text-[var(--text-dark)]">Emergency Triggers Raised</p>
-                  <p className="text-xl font-bold text-red-500">5</p>
-                </div>
-              </div>
-              <div className="flex items-center bg-[var(--background-card)] p-3 rounded-2xl shadow-lg">
-                <IoTimeOutline className="h-8 w-8 mr-3 text-red-500" />
-                <div>
-                  <p className="text-sm text-[var(--text-dark)]">Avg Response Time</p>
-                  <p className="text-xl font-bold text-red-500">3 mins</p>
-                </div>
               </div>
             </div>
           </div>

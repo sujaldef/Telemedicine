@@ -55,20 +55,27 @@ const Modal = ({ content, onClose }) => (
     </div>
 );
 
-const ChartCard = ({ title, children, onDetailsClick }) => (
+const ChartCard = ({ title, children, info, onDetailsClick }) => (
     <div className="bg-[var(--background-card)] p-4 rounded-2xl shadow-md">
         <div className="flex justify-between items-center mb-4">
             <h4 className="font-bold text-[var(--text-dark)]">{title}</h4>
             <button onClick={onDetailsClick} className="text-xs text-[var(--primary-color)] font-semibold">View Details</button>
         </div>
         <ResponsiveContainer width="100%" height={200}>{children}</ResponsiveContainer>
+        <div className="mt-4 space-y-2">
+            {info.map((item, index) => (
+                <div key={index} className="flex justify-between text-sm text-[var(--text-medium)]">
+                    <span>{item.label}</span>
+                    <span className="font-semibold">{item.value}</span>
+                </div>
+            ))}
+        </div>
     </div>
 );
 
 // --- MAIN ANALYTICS PAGE ---
 const AdminAnalyticsPage = () => {
   const navigate = useNavigate();
-  // BUG FIX: Removed extra '=' sign
   const [dateRange, setDateRange] = useState('This Month');
   const [currentData, setCurrentData] = useState(masterData[dateRange]);
   const [activeModal, setActiveModal] = useState(null);
@@ -76,6 +83,22 @@ const AdminAnalyticsPage = () => {
   useEffect(() => { setCurrentData(masterData[dateRange]); }, [dateRange]);
 
   const openModal = (title, chartComponent) => setActiveModal({ title, body: <ResponsiveContainer width="100%" height={400}>{chartComponent}</ResponsiveContainer> });
+
+  // Calculate summary info for each chart
+  const userGrowthInfo = [
+    { label: 'Total Patients', value: currentData.userGrowth.reduce((sum, day) => sum + day.Patients, 0) },
+    { label: 'Total Doctors', value: currentData.userGrowth.reduce((sum, day) => sum + day.Doctors, 0) },
+  ];
+
+  const consultationModesInfo = currentData.consultationModes.map(mode => ({
+    label: mode.name,
+    value: `${mode.value} (${Math.round((mode.value / currentData.overview.consultations) * 100)}%)`,
+  }));
+
+  const patientLocationsInfo = currentData.patientLocations.map(loc => ({
+    label: loc.name,
+    value: loc.value,
+  }));
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--background-main)] font-sans">
@@ -105,15 +128,15 @@ const AdminAnalyticsPage = () => {
         </section>
 
         <section className="space-y-4">
-          <ChartCard title="New User Growth" onDetailsClick={() => openModal('New User Growth', <LineChart data={currentData.userGrowth}><CartesianGrid/><XAxis dataKey="name"/><YAxis/><Tooltip content={<CustomTooltip/>}/><Legend/><Line type="monotone" dataKey="Patients" stroke={COLORS.primary}/><Line type="monotone" dataKey="Doctors" stroke={COLORS.success}/></LineChart>)}>
+          <ChartCard title="New User Growth" info={userGrowthInfo} onDetailsClick={() => openModal('New User Growth', <LineChart data={currentData.userGrowth}><CartesianGrid/><XAxis dataKey="name"/><YAxis/><Tooltip content={<CustomTooltip/>}/><Legend/><Line type="monotone" dataKey="Patients" stroke={COLORS.primary}/><Line type="monotone" dataKey="Doctors" stroke={COLORS.success}/></LineChart>)}>
             <LineChart data={currentData.userGrowth}><Tooltip content={<CustomTooltip/>}/><Line type="monotone" dataKey="Patients" stroke={COLORS.primary} strokeWidth={2}/><Line type="monotone" dataKey="Doctors" stroke={COLORS.success} strokeWidth={2}/></LineChart>
           </ChartCard>
           
-          <ChartCard title="Consultation Modes" onDetailsClick={() => openModal('Consultation Modes', <PieChart><Pie data={currentData.consultationModes} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={100} label><Cell fill={COLORS.primary}/><Cell fill={COLORS.success}/><Cell fill={COLORS.muted}/></Pie><Tooltip content={<CustomTooltip/>}/><Legend/></PieChart>)}>
-            <PieChart><Pie data={currentData.consultationModes} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={40} outerRadius={60} paddingAngle={5}><Cell fill={COLORS.primary}/><Cell fill={COLORS.success}/><Cell fill={COLORS.muted}/></Pie><Tooltip content={<CustomTooltip/>}/></PieChart>
+          <ChartCard title="Consultation Modes" info={consultationModesInfo} onDetailsClick={() => openModal('Consultation Modes', <PieChart><Pie data={currentData.consultationModes} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={100} label>{currentData.consultationModes.map((entry, index) => <Cell key={`cell-${index}`} fill={[COLORS.primary, COLORS.success, COLORS.muted][index % 3]} />)}</Pie><Tooltip content={<CustomTooltip/>}/><Legend/></PieChart>)}>
+            <PieChart><Pie data={currentData.consultationModes} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={40} outerRadius={60} paddingAngle={5}>{currentData.consultationModes.map((entry, index) => <Cell key={`cell-${index}`} fill={[COLORS.primary, COLORS.success, COLORS.muted][index % 3]} />)}</Pie><Tooltip content={<CustomTooltip/>}/></PieChart>
           </ChartCard>
 
-          <ChartCard title="Patient Location (Villages)" onDetailsClick={() => openModal('Patient Location (Villages)', <BarChart layout="vertical" margin={{ top: 5, right: 20, left: 20, bottom: 5 }} data={currentData.patientLocations}><CartesianGrid/><XAxis type="number"/><YAxis type="category" dataKey="name" width={60}/><Tooltip content={<CustomTooltip/>}/><Bar dataKey="value" fill={COLORS.primary}/></BarChart>)}>
+          <ChartCard title="Patient Location (Villages)" info={patientLocationsInfo} onDetailsClick={() => openModal('Patient Location (Villages)', <BarChart layout="vertical" margin={{ top: 5, right: 20, left: 20, bottom: 5 }} data={currentData.patientLocations}><CartesianGrid/><XAxis type="number"/><YAxis type="category" dataKey="name" width={60}/><Tooltip content={<CustomTooltip/>}/><Bar dataKey="value" fill={COLORS.primary}/></BarChart>)}>
             <BarChart data={currentData.patientLocations}><Tooltip content={<CustomTooltip/>}/><Bar dataKey="value" fill={COLORS.primary}/></BarChart>
           </ChartCard>
         </section>

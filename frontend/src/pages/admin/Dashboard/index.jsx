@@ -6,6 +6,7 @@ import {
 } from "react-icons/io5";
 import BottomNavAdmin from "../BottomNavAdmin"; // Adjust path as needed
 import user from "../../../assets/user.jpg"; // Import user image
+
 // --- MOCK DATA ---
 const adminName = "Admin John";
 const analyticsSummary = { totalDoctors: 11, totalPharmacists: 5, totalPatients: 1500, totalConsultations: 500 };
@@ -58,12 +59,9 @@ const ActionModal = ({ activeModal, onClose }) => {
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const [activeModal, setActiveModal] = useState({ type: null, data: null });
-  const [activeTab, setActiveTab] = useState('doctors'); // State for the new tabs
 
   const pendingDoctors = doctors.filter(d => d.status === 'Pending Approval');
   const pendingPharmacists = pharmacists.filter(p => p.status === 'Pending Approval');
-  const activeDoctors = doctors.filter(d => d.status === 'Active');
-  const activePharmacists = pharmacists.filter(p => p.status === 'Active');
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--background-main)] font-sans">
@@ -83,54 +81,70 @@ const AdminDashboard = () => {
       
       <main className="p-4 flex flex-col gap-6 pb-24">
         
-        {/* Section: Pending Approvals (Unchanged) */}
-        {(pendingDoctors.length > 0 || pendingPharmacists.length > 0) && (
-          <section>
-            <h3 className="text-[var(--text-dark)] font-semibold text-lg mb-3">Pending Approvals</h3>
-            <div className="space-y-3">
-              {pendingDoctors.map(doc => (
-                <div key={doc.id} className="bg-[var(--background-card)] p-3 rounded-2xl shadow-md flex items-center justify-between"><div><p className="font-semibold text-[var(--text-dark)]">{doc.name}</p><p className="text-sm text-[var(--text-light)]">{doc.specialty}</p></div><div className="flex gap-2"><button onClick={() => setActiveModal({type: 'reject', data: doc})} className="p-2 rounded-full bg-red-100 text-red-600"><IoCloseCircle size={20}/></button><button onClick={() => setActiveModal({type: 'approve', data: doc})} className="p-2 rounded-full bg-green-100 text-green-600"><IoCheckmarkCircle size={20}/></button></div></div>
-              ))}
-              {pendingPharmacists.map(pharm => (
-                <div key={pharm.id} className="bg-[var(--background-card)] p-3 rounded-2xl shadow-md flex items-center justify-between"><div><p className="font-semibold text-[var(--text-dark)]">{pharm.name}</p><p className="text-sm text-[var(--text-light)]">{pharm.location}</p></div><div className="flex gap-2"><button onClick={() => setActiveModal({type: 'reject', data: pharm})} className="p-2 rounded-full bg-red-100 text-red-600"><IoCloseCircle size={20}/></button><button onClick={() => setActiveModal({type: 'approve', data: pharm})} className="p-2 rounded-full bg-green-100 text-green-600"><IoCheckmarkCircle size={20}/></button></div></div>
-              ))}
-            </div>
-          </section>
-        )}
-        
-        {/* Section: Analytics Overview (Unchanged) */}
+        {/* Section: Analytics Overview (Moved to top and expanded) */}
         <section>
           <h3 className="text-[var(--text-dark)] font-semibold text-lg mb-3">Analytics Overview</h3>
           <div className="grid grid-cols-2 gap-4">
-            <div className="bg-[var(--background-card)] p-4 rounded-2xl shadow-md"><IoPersonAddOutline size={24} className="text-[var(--primary-color)] mb-2" /><p className="text-3xl font-bold text-[var(--text-dark)]">{analyticsSummary.totalDoctors}</p><p className="text-sm text-[var(--text-light)]">Total Doctors</p></div>
+            <div className="bg-[var(--background-card)] p-4 rounded-2xl shadow-md"><IoPeopleOutline size={24} className="text-[var(--primary-color)] mb-2" /><p className="text-3xl font-bold text-[var(--text-dark)]">{analyticsSummary.totalDoctors}</p><p className="text-sm text-[var(--text-light)]">Total Doctors</p></div>
             <div className="bg-[var(--background-card)] p-4 rounded-2xl shadow-md"><IoStorefrontOutline size={24} className="text-[var(--primary-color)] mb-2" /><p className="text-3xl font-bold text-[var(--text-dark)]">{analyticsSummary.totalPharmacists}</p><p className="text-sm text-[var(--text-light)]">Total Pharmacists</p></div>
+            <div className="bg-[var(--background-card)] p-4 rounded-2xl shadow-md"><IoPeopleOutline size={24} className="text-[var(--primary-color)] mb-2" /><p className="text-3xl font-bold text-[var(--text-dark)]">{analyticsSummary.totalPatients}</p><p className="text-sm text-[var(--text-light)]">Total Patients</p></div>
+            <div className="bg-[var(--background-card)] p-4 rounded-2xl shadow-md"><IoChatbubbleEllipsesOutline size={24} className="text-[var(--primary-color)] mb-2" /><p className="text-3xl font-bold text-[var(--text-dark)]">{analyticsSummary.totalConsultations}</p><p className="text-sm text-[var(--text-light)]">Total Consultations</p></div>
           </div>
           <Link to="/admin/analytics" className="block mt-4 text-center text-sm font-semibold text-[var(--primary-color)] py-2 rounded-lg hover:bg-gray-100">View Full Analytics →</Link>
         </section>
         
-        {/* --- NEW TABBED MANAGEMENT SECTION --- */}
+        {/* Section: Pending Approvals (Shortened to summary cards with links) */}
+        {(pendingDoctors.length > 0 || pendingPharmacists.length > 0) && (
+          <section>
+            <h3 className="text-[var(--text-dark)] font-semibold text-lg mb-3">Pending Approvals</h3>
+            <div className="grid grid-cols-2 gap-4">
+              {pendingDoctors.length > 0 && (
+                <div className="bg-[var(--background-card)] p-4 rounded-2xl shadow-md">
+                  <IoPersonAddOutline size={24} className="text-[var(--primary-color)] mb-2" />
+                  <p className="text-3xl font-bold text-[var(--text-dark)]">{pendingDoctors.length}</p>
+                  <p className="text-sm text-[var(--text-light)]">Pending Doctors</p>
+                  <Link to="/admin/doctors?filter=pending" className="block mt-2 text-sm font-semibold text-[var(--primary-color)]">Review →</Link>
+                </div>
+              )}
+              {pendingPharmacists.length > 0 && (
+                <div className="bg-[var(--background-card)] p-4 rounded-2xl shadow-md">
+                  <IoStorefrontOutline size={24} className="text-[var(--primary-color)] mb-2" />
+                  <p className="text-3xl font-bold text-[var(--text-dark)]">{pendingPharmacists.length}</p>
+                  <p className="text-sm text-[var(--text-light)]">Pending Pharmacists</p>
+                  <Link to="/admin/pharmacists?filter=pending" className="block mt-2 text-sm font-semibold text-[var(--primary-color)]">Review →</Link>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+        
+        {/* --- UPDATED MANAGEMENT SECTION --- */}
         <section>
           <h3 className="text-[var(--text-dark)] font-semibold text-lg mb-3">Management</h3>
           <div className="bg-[var(--background-card)] rounded-2xl shadow-md p-4">
-            {/* Tab Buttons */}
-            <div className="flex border-b border-[var(--border-color)] mb-4">
-              <button onClick={() => setActiveTab('doctors')} className={`flex-1 pb-3 text-center font-semibold ${activeTab === 'doctors' ? 'text-[var(--primary-color)] border-b-2 border-[var(--primary-color)]' : 'text-[var(--text-light)]'}`}>Doctors</button>
-              <button onClick={() => setActiveTab('pharmacists')} className={`flex-1 pb-3 text-center font-semibold ${activeTab === 'pharmacists' ? 'text-[var(--primary-color)] border-b-2 border-[var(--primary-color)]' : 'text-[var(--text-light)]'}`}>Pharmacists</button>
-            </div>
-            {/* Tab Content */}
-            <div>
-              {activeTab === 'doctors' && (
-                <div className="space-y-2">
-                  {activeDoctors.map(doc => <p key={doc.id} className="text-sm">{doc.name} - <span className="text-[var(--text-light)]">{doc.specialty}</span></p>)}
-                  <Link to="/admin/doctors" className="block mt-2 text-[var(--primary-color)] text-sm font-semibold">Manage All Doctors →</Link>
+            <div className="space-y-3">
+              {/* Button to navigate to the Doctors management page */}
+              <Link 
+                to="/admin/doctors" 
+                className="w-full flex items-center justify-between p-4 rounded-xl bg-gray-50 hover:bg-gray-100 transition"
+              >
+                <div className="flex items-center gap-3">
+                  <IoPeopleOutline size={22} className="text-[var(--primary-color)]" />
+                  <span className="font-semibold text-[var(--text-dark)]">Manage Doctors</span>
                 </div>
-              )}
-              {activeTab === 'pharmacists' && (
-                <div className="space-y-2">
-                  {activePharmacists.map(pharm => <p key={pharm.id} className="text-sm">{pharm.name} - <span className="text-[var(--text-light)]">{pharm.location}</span></p>)}
-                  <Link to="/admin/pharmacists" className="block mt-2 text-[var(--primary-color)] text-sm font-semibold">Manage All Pharmacists →</Link>
+                <span className="text-lg font-bold text-[var(--text-light)]">→</span>
+              </Link>
+              {/* Button to navigate to the Pharmacists management page */}
+              <Link 
+                to="/admin/pharmacists" 
+                className="w-full flex items-center justify-between p-4 rounded-xl bg-gray-50 hover:bg-gray-100 transition"
+              >
+                <div className="flex items-center gap-3">
+                  <IoStorefrontOutline size={22} className="text-[var(--primary-color)]" />
+                  <span className="font-semibold text-[var(--text-dark)]">Manage Pharmacists</span>
                 </div>
-              )}
+                <span className="text-lg font-bold text-[var(--text-light)]">→</span>
+              </Link>
             </div>
           </div>
         </section>
